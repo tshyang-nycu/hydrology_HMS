@@ -120,7 +120,7 @@ const EXERCISE_ID = "HEC-HMS-ABC";   // written to the sheet so you can reuse th
 /* Table rows: key, label, hint, value shown for A, input type */
 const ROWS = [
   { key: "peakQ",     label: "Peak discharge (m³/s)", hint: "",                 a: "35",    type: "number" },
-  { key: "peakTime",  label: "Time of peak discharge", hint: "HH:MM, e.g. 13:00", a: "13:00", type: "time"   },
+  { key: "peakTime",  label: "Time of peak discharge", hint: "HHMM, e.g. 1300", a: "1300",  type: "time"   },
   { key: "maxStor",   label: "Maximum storage (m³)",  hint: "",                 a: "N/A",   type: "number" },
   { key: "peakRed",   label: "Peak reduction (%)",    hint: "",                 a: "0",     type: "number" },
   { key: "peakDelay", label: "Peak delay (hr)",       hint: "",                 a: "0",     type: "number" }
@@ -136,7 +136,7 @@ ROWS.forEach(r => {
   SCEN.forEach(s => {
     const id = `${r.key}_${s}`;
     if (r.type === "time") {
-      html += `<td class="col"><input type="text" id="${id}" placeholder="HH:MM" inputmode="numeric" maxlength="5"></td>`;
+      html += `<td class="col"><input type="text" id="${id}" placeholder="HHMM" inputmode="numeric" maxlength="4"></td>`;
     } else {
       html += `<td class="col"><input type="number" id="${id}" step="any"></td>`;
     }
@@ -146,7 +146,12 @@ ROWS.forEach(r => {
 });
 
 /* Validation */
-const timeRe = /^([01]?\d|2[0-3]):[0-5]\d$/;
+const timeRe = /^([01]\d|2[0-3])[0-5]\d$/;   // HHMM, e.g. 1300
+
+/* Time boxes: digits only, no colon */
+document.querySelectorAll('input[placeholder="HHMM"]').forEach(el =>
+  el.addEventListener("input", () => { el.value = el.value.replace(/\D/g, "").slice(0, 4); })
+);
 function check(el, ok) { el.classList.toggle("invalid", !ok); return ok; }
 
 function collect() {
@@ -179,7 +184,7 @@ form.addEventListener("submit", async (e) => {
   const { ok, payload } = collect();
   if (!ok) {
     msg.className = "err";
-    msg.textContent = "Please fill in all fields (time as HH:MM).";
+    msg.textContent = "Please fill in all fields (time as HHMM, e.g. 1300).";
     return;
   }
   if (!confirm(`Submit answers for ${payload.studentId} ${payload.name}?`)) return;
